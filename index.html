@@ -1,0 +1,308 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-size:20px;font-family:var(--font-sans)}
+.page{padding:2rem 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:2rem}
+.metric{background:var(--color-background-secondary);border-radius:12px;padding:1.25rem 1.5rem}
+.metric-label{font-size:16px;color:var(--color-text-secondary);margin-bottom:8px}
+.metric-val{font-size:34px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.section{margin-bottom:2rem}
+.section-title{font-size:15px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+.tool-grid{display:flex;flex-wrap:wrap;gap:10px}
+.tool-btn{display:flex;align-items:center;gap:8px;padding:12px 20px;font-size:18px;border:1.5px solid var(--color-border-secondary);border-radius:999px;background:transparent;color:var(--color-text-primary);cursor:pointer;transition:all .15s}
+.tool-btn:hover{background:var(--color-background-secondary)}
+.tool-btn.active{background:#E6F1FB;color:#0C447C;border-color:#378ADD}
+.tool-count{font-size:14px;background:rgba(128,128,128,.12);padding:2px 8px;border-radius:8px;color:var(--color-text-secondary)}
+.tool-btn.active .tool-count{background:rgba(55,138,221,.15);color:#185FA5}
+.freq-row{display:flex;gap:10px;flex-wrap:wrap}
+.freq-btn{padding:12px 22px;font-size:18px;border:1.5px solid var(--color-border-secondary);border-radius:10px;background:transparent;color:var(--color-text-primary);cursor:pointer;transition:all .15s}
+.freq-btn:hover{background:var(--color-background-secondary)}
+.freq-btn.active{background:#E1F5EE;color:#085041;border-color:#1D9E75}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:1.5rem}
+.chip{display:flex;align-items:center;gap:6px;padding:8px 14px;background:#E6F1FB;color:#0C447C;border-radius:999px;font-size:16px;font-weight:500}
+.chip button{background:none;border:none;color:#185FA5;cursor:pointer;font-size:18px;line-height:1;padding:0;opacity:.7}
+.chip button:hover{opacity:1}
+.clear-btn{font-size:15px;color:var(--color-text-secondary);background:none;border:1px solid var(--color-border-secondary);border-radius:8px;padding:6px 14px;cursor:pointer}
+.clear-btn:hover{background:var(--color-background-secondary)}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:2rem}
+.chart-card{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:14px;padding:1.5rem}
+.chart-label{font-size:17px;font-weight:500;color:var(--color-text-secondary);margin-bottom:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.leg{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--color-text-secondary)}
+.leg-sq{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.table-wrap{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:14px;overflow:hidden}
+.table-top{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--color-border-tertiary);flex-wrap:wrap;gap:8px}
+.table-top-title{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.result-info{font-size:17px;color:var(--color-text-secondary)}
+.result-info strong{color:var(--color-text-primary)}
+table{width:100%;border-collapse:collapse}
+th{padding:14px 18px;font-size:16px;font-weight:500;color:var(--color-text-secondary);text-align:left;border-bottom:1px solid var(--color-border-tertiary);background:var(--color-background-secondary);cursor:pointer;white-space:nowrap}
+th:hover{color:var(--color-text-primary)}
+td{padding:16px 18px;font-size:18px;border-bottom:1px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr.sel td{background:#E6F1FB}
+tr:not(.sel):hover td{background:var(--color-background-secondary);cursor:pointer}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:16px;font-weight:500}
+.hi{background:#EAF3DE;color:#27500A}
+.mi{background:#FAEEDA;color:#633806}
+.lo{background:#FCEBEB;color:#791F1F}
+.tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:15px;margin:2px;border:1px solid var(--color-border-tertiary);color:var(--color-text-secondary);background:var(--color-background-secondary)}
+.tag.hl{background:#E6F1FB;color:#0C447C;border-color:#85B7EB;font-weight:500}
+.detail-box{background:var(--color-background-secondary);border-top:2px solid var(--color-border-secondary);padding:1.5rem 1.5rem 1.75rem;display:none}
+.detail-box.open{display:block}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.dlabel{font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:8px}
+.dval{font-size:18px;color:var(--color-text-primary);line-height:1.7}
+.empty-row td{text-align:center;padding:2.5rem;color:var(--color-text-secondary);font-size:18px}
+</style>
+
+<div class="page">
+
+<div class="metrics">
+  <div class="metric"><div class="metric-label">總回覆人數</div><div class="metric-val">23</div></div>
+  <div class="metric"><div class="metric-label">篩選後人數</div><div class="metric-val" id="mFiltered">23</div></div>
+  <div class="metric"><div class="metric-label">平均滿意度</div><div class="metric-val" id="mAvg">4.6</div></div>
+  <div class="metric"><div class="metric-label">篩選條件</div><div class="metric-val" id="mActive" style="font-size:18px;padding-top:6px">全部</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">依使用工具篩選</div>
+  <div class="tool-grid" id="toolGrid"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">依更新頻率篩選</div>
+  <div class="freq-row" id="freqRow"></div>
+</div>
+
+<div class="chips" id="chipsBar" style="display:none"></div>
+
+<div class="charts-row">
+  <div class="chart-card">
+    <div class="chart-label">滿意度分佈</div>
+    <div class="legend">
+      <div class="leg"><div class="leg-sq" style="background:#639922"></div>高（6分）</div>
+      <div class="leg"><div class="leg-sq" style="background:#EF9F27"></div>中（4–5分）</div>
+      <div class="leg"><div class="leg-sq" style="background:#E24B4A"></div>低（2–3分）</div>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="c1" role="img" aria-label="滿意度分佈長條圖"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-label">更新頻率分佈</div>
+    <div class="legend">
+      <div class="leg"><div class="leg-sq" style="background:#1D9E75"></div>每天</div>
+      <div class="leg"><div class="leg-sq" style="background:#EF9F27"></div>不定期</div>
+      <div class="leg"><div class="leg-sq" style="background:#378ADD"></div>每週</div>
+      <div class="leg"><div class="leg-sq" style="background:#888780"></div>每月</div>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="c2" role="img" aria-label="更新頻率甜甜圈圖"></canvas></div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <div class="table-top">
+    <span class="table-top-title">回覆明細</span>
+    <span class="result-info">顯示 <strong id="showN">23</strong> / 23 筆 &nbsp;·&nbsp; 點選列查看完整意見</span>
+  </div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th onclick="srt(0)">姓名 ↕</th>
+        <th onclick="srt(1)">部門 ↕</th>
+        <th>使用工具</th>
+        <th onclick="srt(3)">更新頻率 ↕</th>
+        <th onclick="srt(4)">滿意度 ↕</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="detail-box" id="detailBox">
+    <div class="detail-grid">
+      <div><div class="dlabel">滿意 / 不滿意事由</div><div class="dval" id="dComment"></div></div>
+      <div><div class="dlabel">組員</div><div class="dval" id="dTeam"></div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const ALL=[
+  {name:'Angel',dept:'MST',tools:['Trello','Notion'],freq:'每天',score:6,comment:'整體而言，任何外部管理系統都無法連動IVF後台、HIS與ihala，必須人為切換。目前學習claude code嫁接彼此，已從trello+google表單轉移至notion平台(有AI串接)。',team:'Agnes'},
+  {name:'Janalee',dept:'業務二部',tools:['Excel/Sheets','Gmail','Line交班'],freq:'每天',score:6,comment:'每天要追蹤的客戶清單清楚，可以on下一步。',team:'南區夥伴'},
+  {name:'Alex',dept:'業務一部',tools:['Excel/Sheets','Gmail','Trello','Line交班'],freq:'每週',score:5,comment:'程式已設動，自動跑資料出來。Line交班零散，Trello卡片不會通知。',team:'港澳組成員'},
+  {name:'Agnes',dept:'MST',tools:['Excel/Sheets','Gmail','Trello','Line交班'],freq:'不定期',score:6,comment:'月經要自己推算、客戶與醫師看診錄音要自己摘要、多種管道交互查找客戶資訊、儀表板需要自己手動計算。',team:'Angel'},
+  {name:'Yao',dept:'業務一部',tools:['Excel/Sheets','Gmail','Trello','Line交班','紙本紀錄'],freq:'每天',score:3,comment:'私人line幾乎80%都跟工作相關，希望可以將訊息交班轉移至google chat，公歸公私歸私。',team:'港澳、歐美組員'},
+  {name:'Alice',dept:'業務二部',tools:['Excel/Sheets'],freq:'每月',score:5,comment:'後台跟追蹤表單有些重工的部分。',team:'Vick/Ellie/Janice'},
+  {name:'Donna',dept:'業務運營部',tools:['愛生育後台'],freq:'每天',score:4,comment:'無法清楚知道每位客戶站點；目前備註與交班平台太多，需要多平台查看；還是需花人力去備註狀態，無法系統判別階段。',team:'業務運營'},
+  {name:'Sarah',dept:'3A',tools:['Excel/Sheets','Trello','Line交班'],freq:'每天',score:6,comment:'Trello、Google Sheet可以共用但無法有個人紀錄。有時在追蹤交班時會找不到來源，Trello時常有當機、斷線狀況。',team:'3A全體'},
+  {name:'Una',dept:'業務二部',tools:['Excel/Sheets','Gmail','Trello','Line交班'],freq:'每天',score:5,comment:'可多人同時操作，上班前或下班後也能查看或更新資訊；院內多個平台同時記錄客戶進度重工。',team:'Renee'},
+  {name:'Athena',dept:'入八/TSNC',tools:['Trello','Line交班','高劑量追蹤名單'],freq:'每天',score:4,comment:'高劑量追蹤名單，可以在一早知道今日須追蹤的客戶。不滿意：成員會選擇在trello或line交班而不是第一時間處理客戶問題，容易造成客戶訊息滯留。',team:'Lisa、Hazel、Veronica'},
+  {name:'Rina',dept:'懷九',tools:['CRM系統','Excel/Sheets','Gmail','Trello','Line交班','Artemis'],freq:'不定期',score:3,comment:'交班位置多，需要確認的位置多（HIS/S欄、文件管理、單窗信件、Artemis備註等）。受精功課需查看多個平台資訊。',team:'Ally Sunny Cara Lauren Harvey Linda Windy...'},
+  {name:'Amy',dept:'入八',tools:['Trello','Line交班','HIS特別記載'],freq:'不定期',score:6,comment:'較久遠的紀錄（如久未回診的data），無法於近期跳出警示。各部門記載重點內容的位置較雜亂。',team:'台北院護理部'},
+  {name:'Emily',dept:'業務開發部',tools:['Excel/Sheets','愛生育後台'],freq:'每週',score:5,comment:'不夠自動化，且需要不同系統查看客戶進度。',team:'Farrah, Adela'},
+  {name:'Joy',dept:'FCT/旅程中心',tools:['Excel/Sheets','Gmail'],freq:'每週',score:5,comment:'需要人工進行更新，希望可以自動化。',team:'FCT:Lydia/Randia/Tina/Sandy...'},
+  {name:'Lydia',dept:'業務一部',tools:['Excel/Sheets','Gmail','Trello','Line交班'],freq:'每天',score:2,comment:'因療程相當客制化，故需要人工追蹤。ihala、Histork、愛生育後台諮詢無法流通需要多方查看。',team:'無'},
+  {name:'Tina',dept:'TSNC',tools:['Trello','Line交班','HIS追蹤清單'],freq:'每天',score:6,comment:'滿意融入在HIS裡，串接客戶高劑量ihala回報情形。若可以直接在HIS點開該客戶的ihala會更好。',team:'Gladys、Amuyi'},
+  {name:'Raymond',dept:'業務一部',tools:['Excel/Sheets','Gmail','愛生育後台'],freq:'每天',score:2,comment:'客戶療程進度細節管理主要在雲端excel，所有療程更新需要手動人工修改。email和HIS無法連動，重工及人工錯誤問題嚴重。',team:'Michi, Kylie, Audrey, Aoi, Beni, Yuko'},
+  {name:'Demi',dept:'懷九',tools:['CRM系統','Artemis','HIS'],freq:'不定期',score:5,comment:'做受精功課和解胚前準備都要確認各平台資訊。',team:'懷九'},
+  {name:'Kris',dept:'3A',tools:['HIS優免管理','HIS欠款表'],freq:'每月',score:6,comment:'與客戶繳費紀錄相關，直接有資料。欠款屬於單次匯出紀錄，排隊開發動態模式。',team:'Yvonne&Mina'},
+  {name:'Veronica',dept:'入八/TSNC',tools:['Excel/Sheets','Gmail','Trello','Line交班'],freq:'不定期',score:5,comment:'術後表單尚未自動追蹤回報結果。',team:'Athena/Hazel/Lisa'},
+  {name:'Randia',dept:'入八',tools:['Trello'],freq:'每天',score:5,comment:'有些需要培養的客群，想定期關心（生日、節慶等），覺得有些東西可以系統時間到就直接推播訊息。追蹤初診後是否入療客群，生理期快到前提醒以免錯過時間。',team:'綠線'},
+  {name:'Lisa',dept:'TSNC',tools:['HIS追蹤清單'],freq:'每天',score:6,comment:'無特別意見。',team:'Hazel/Athena/Veronica'},
+  {name:'Carter',dept:'入八/旅程中心',tools:['CRM系統','Trello'],freq:'不定期',score:2,comment:'未有可視化的清單，讓組員們可以一目了然知道今天需要處理。需要到不同後台上面來看同一客戶的資料。單是聯繫客戶前的KYC已經需要看過2–3個平台，大大增加了目前的教育訓練成本以及單一任務的工時。',team:'入八夥伴'},
+];
+
+const TOOLS=[
+  {k:'Trello',l:'Trello'},{k:'Excel/Sheets',l:'Excel / Sheets'},{k:'Line交班',l:'Line 交班'},
+  {k:'Gmail',l:'Gmail / GWS'},{k:'愛生育後台',l:'愛生育後台'},{k:'CRM系統',l:'CRM 系統'},
+  {k:'Artemis',l:'Artemis'},{k:'HIS',l:'HIS 系列'},{k:'Notion',l:'Notion'},{k:'紙本紀錄',l:'紙本紀錄'},
+];
+const FREQS=['全部','每天','每週','不定期','每月'];
+
+let activeTool=null, activeFreq='全部', sortCol=-1, sortAsc=true;
+let filtered=[...ALL];
+let openName=null; // track by name, not index
+
+function tmatch(d,k){
+  if(!k) return true;
+  return d.tools.some(t=>t.includes(k)||(k==='HIS'&&(t.includes('HIS')||t.includes('Histork')||t.includes('histork'))));
+}
+
+function apply(){
+  filtered=ALL.filter(d=>tmatch(d,activeTool)&&(activeFreq==='全部'||d.freq===activeFreq));
+  renderTable(); updateCharts(); updateMeta(); renderChips();
+}
+
+function updateMeta(){
+  document.getElementById('mFiltered').textContent=filtered.length;
+  const avg=filtered.length?(filtered.reduce((s,d)=>s+d.score,0)/filtered.length).toFixed(1):'—';
+  document.getElementById('mAvg').textContent=avg;
+  const p=[];
+  if(activeTool) p.push(TOOLS.find(t=>t.k===activeTool)?.l||activeTool);
+  if(activeFreq!=='全部') p.push(activeFreq);
+  document.getElementById('mActive').textContent=p.length?p.join(' + '):'全部';
+}
+
+function renderChips(){
+  const bar=document.getElementById('chipsBar'), parts=[];
+  if(activeTool){const l=TOOLS.find(t=>t.k===activeTool)?.l||activeTool; parts.push(`<div class="chip">工具：${l}<button onclick="clrTool()">×</button></div>`);}
+  if(activeFreq!=='全部') parts.push(`<div class="chip">頻率：${activeFreq}<button onclick="clrFreq()">×</button></div>`);
+  if(parts.length){bar.style.display='flex'; bar.innerHTML=parts.join('')+`<button class="clear-btn" onclick="clrAll()">清除全部</button>`;}
+  else bar.style.display='none';
+}
+
+function clrTool(){activeTool=null; renderTools(); apply();}
+function clrFreq(){activeFreq='全部'; renderFreqs(); apply();}
+function clrAll(){activeTool=null; activeFreq='全部'; renderTools(); renderFreqs(); apply();}
+
+function renderTools(){
+  const g=document.getElementById('toolGrid'); g.innerHTML='';
+  TOOLS.forEach(t=>{
+    const c=ALL.filter(d=>tmatch(d,t.k)).length;
+    const b=document.createElement('button');
+    b.className='tool-btn'+(activeTool===t.k?' active':'');
+    b.innerHTML=`${t.l}<span class="tool-count">${c}</span>`;
+    b.onclick=()=>{activeTool=activeTool===t.k?null:t.k; renderTools(); apply();};
+    g.appendChild(b);
+  });
+}
+
+function renderFreqs(){
+  const r=document.getElementById('freqRow'); r.innerHTML='';
+  FREQS.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='freq-btn'+(activeFreq===f?' active':'');
+    b.textContent=f;
+    b.onclick=()=>{activeFreq=f; renderFreqs(); apply();};
+    r.appendChild(b);
+  });
+}
+
+function sc(s){return s>=6?'hi':s>=4?'mi':'lo';}
+
+function renderTable(){
+  const tb=document.getElementById('tbody');
+  const box=document.getElementById('detailBox');
+  tb.innerHTML='';
+  document.getElementById('showN').textContent=filtered.length;
+
+  let rows=[...filtered];
+  if(sortCol>=0){
+    const ks=['name','dept','tools','freq','score'];
+    rows.sort((a,b)=>{
+      let av=a[ks[sortCol]], bv=b[ks[sortCol]];
+      if(Array.isArray(av)) av=av.join(',');
+      if(Array.isArray(bv)) bv=bv.join(',');
+      return sortAsc?(av>bv?1:-1):(av<bv?1:-1);
+    });
+  }
+
+  if(!rows.length){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td colspan="5" class="empty-row">沒有符合條件的資料</td>';
+    tb.appendChild(tr);
+    box.classList.remove('open');
+    return;
+  }
+
+  rows.forEach(d=>{
+    const tr=document.createElement('tr');
+    const isOpen=(openName===d.name);
+    if(isOpen) tr.classList.add('sel');
+    const tags=d.tools.map(t=>`<span class="tag${(activeTool&&tmatch({tools:[t]},activeTool))?' hl':''}">${t}</span>`).join('');
+    tr.innerHTML=`<td><strong>${d.name}</strong></td><td style="color:var(--color-text-secondary);font-size:17px">${d.dept}</td><td>${tags}</td><td style="color:var(--color-text-secondary)">${d.freq}</td><td><span class="badge ${sc(d.score)}">${d.score}</span></td>`;
+    tr.onclick=()=>{
+      if(openName===d.name){
+        openName=null;
+        box.classList.remove('open');
+      } else {
+        openName=d.name;
+        document.getElementById('dComment').textContent=d.comment;
+        document.getElementById('dTeam').textContent=d.team;
+        box.classList.add('open');
+      }
+      renderTable();
+    };
+    tb.appendChild(tr);
+  });
+
+  if(openName && !rows.find(d=>d.name===openName)){
+    openName=null; box.classList.remove('open');
+  }
+}
+
+let ch1,ch2;
+function buildCharts(){
+  ch1=new Chart(document.getElementById('c1'),{
+    type:'bar',
+    data:{labels:['2分','3分','4分','5分','6分'],datasets:[{data:[3,2,2,8,8],backgroundColor:['#E24B4A','#E24B4A','#EF9F27','#EF9F27','#639922'],borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:15}},grid:{color:'rgba(128,128,128,0.08)'}},x:{ticks:{font:{size:16}},grid:{display:false}}}}
+  });
+  ch2=new Chart(document.getElementById('c2'),{
+    type:'doughnut',
+    data:{labels:['每天','不定期','每週','每月'],datasets:[{data:[12,6,3,2],backgroundColor:['#1D9E75','#EF9F27','#378ADD','#888780'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{display:false}}}
+  });
+}
+
+function updateCharts(){
+  const sc=[0,0,0,0,0],fc=[0,0,0,0];
+  filtered.forEach(d=>{
+    if(d.score>=2&&d.score<=6) sc[d.score-2]++;
+    const fi=['每天','不定期','每週','每月'].indexOf(d.freq);
+    if(fi>=0) fc[fi]++;
+  });
+  ch1.data.datasets[0].data=sc; ch1.update();
+  ch2.data.datasets[0].data=fc; ch2.update();
+}
+
+function srt(col){
+  if(sortCol===col) sortAsc=!sortAsc; else{sortCol=col; sortAsc=true;}
+  renderTable();
+}
+
+renderTools(); renderFreqs(); buildCharts(); renderTable(); updateMeta();
+</script>
